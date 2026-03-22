@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ferretería Capricho — Florencio Varela</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rojo: #C8402A;
+      --rojo-oscuro: #A83320;
+      --rojo-claro: #E0604A;
+      --amarillo: #E8B020;
+      --amarillo-oscuro: #C89010;
+      --amarillo-claro: #F5CC60;
+      --bg: #0F0F0F;
+      --bg2: #181818;
+      --card: #1E1E1E;
+      --card2: #252525;
+      --borde: #2E2E2E;
+      --borde2: #3A3A3A;
+      --texto: #F0EDE8;
+      --texto2: #9A9590;
+      --texto3: #6A6560;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--bg);
+      color: var(--texto);
+      overflow-x: hidden;
+    }
+
+    /* ── LOADER ── */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: #080808;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.8rem;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.8rem;
+      animation: loaderPop 0.65s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes loaderPop {
+      from { transform: scale(0.5); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+    .loader-icon {
+      width: 72px; height: 72px;
+      border: 2px solid var(--rojo);
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .loader-icon::before {
+      content: '';
+      position: absolute; inset: -3px;
+      border-radius: 20px;
+      border: 2.5px solid transparent;
+      border-top-color: var(--amarillo);
+      border-right-color: var(--amarillo);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800; font-size: 1.3rem;
+      letter-spacing: 4px; color: var(--amarillo); text-transform: uppercase;
+    }
+    .loader-sub2 {
+      font-size: 0.72rem; letter-spacing: 3px;
+      color: var(--texto3); text-transform: uppercase;
+    }
+    .loader-bar-wrap {
+      width: 180px; height: 2px;
+      background: var(--borde); border-radius: 2px; overflow: hidden;
+    }
+    .loader-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--rojo), var(--amarillo));
+      animation: barFill 1.5s ease forwards;
+    }
+    @keyframes barFill { to { width: 100%; } }
+
+    /* ── CANVAS PARTÍCULAS HERO ── */
+    #hero-canvas {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── REVEAL ON SCROLL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .reveal-scale {
+      opacity: 0; transform: scale(0.9);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.34,1.2,0.64,1);
+    }
+    .reveal-scale.visible { opacity: 1; transform: scale(1); }
+
+    .d1 { transition-delay: 0.08s; }
+    .d2 { transition-delay: 0.16s; }
+    .d3 { transition-delay: 0.24s; }
+    .d4 { transition-delay: 0.32s; }
+    .d5 { transition-delay: 0.40s; }
+    .d6 { transition-delay: 0.48s; }
+
+    /* ── HERO ANIMACIONES ── */
+    nav { animation: slideDown 0.55s 0.05s ease both; }
+    @keyframes slideDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to   { transform: translateY(0);     opacity: 1; }
+    }
+    .hero-badge { animation: fadeSlide 0.7s 0.25s ease both; }
+    .hero h1    { animation: fadeSlide 0.7s 0.42s ease both; }
+    .hero-sub   { animation: fadeSlide 0.7s 0.58s ease both; }
+    .hero-btns  { animation: fadeSlide 0.7s 0.72s ease both; }
+    .hero-info  { animation: fadeSlide 0.7s 0.88s ease both; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── NAV UNDERLINE ── */
+    .nav-links a:not(.nav-phone) { position: relative; }
+    .nav-links a:not(.nav-phone)::after {
+      content: ''; position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1.5px;
+      background: var(--amarillo);
+      transition: width 0.25s ease;
+    }
+    .nav-links a:not(.nav-phone):hover::after { width: 100%; }
+
+    /* ── SERVICIO CARD TOP LINE ── */
+    .servicio-card { position: relative; overflow: hidden; }
+    .servicio-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--rojo), var(--amarillo));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.35s ease;
+    }
+    .servicio-card:hover::before { transform: scaleX(1); }
+
+    /* ── CURSOR GLOW ── */
+    #cursor-glow {
+      position: fixed;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(200,64,42,0.055) 0%, transparent 68%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 1; top: 0; left: 0;
+      transition: left 0.15s ease, top 0.15s ease;
+    }
+
+    /* ── STAT PULSE ── */
+    @keyframes statPulse {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .stat-numero.pulse { animation: statPulse 0.4s ease; }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #141414;
+      border-bottom: 1px solid var(--borde);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+    }
+
+    .nav-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: var(--amarillo);
+      letter-spacing: 1px;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--texto2);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9rem;
+      letter-spacing: 0.3px;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--texto); }
+
+    .nav-phone {
+      background: var(--rojo) !important;
+      color: #fff !important;
+      padding: 0.45rem 1.1rem;
+      border-radius: 6px;
+      font-weight: 700 !important;
+      font-size: 0.85rem !important;
+      transition: background 0.2s;
+    }
+
+    .nav-phone:hover { background: var(--rojo-claro) !important; }
+
+    /* ── HERO ── */
+    .hero {
+      background: #141414;
+      border-bottom: 1px solid var(--borde);
+      color: var(--texto);
+      min-height: 540px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 28px,
+        rgba(200,64,42,0.04) 28px,
+        rgba(200,64,42,0.04) 30px
+      );
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(200,64,42,0.15);
+      color: var(--rojo-claro);
+      border: 1px solid rgba(200,64,42,0.3);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 0.35rem 1rem;
+      border-radius: 4px;
+      margin-bottom: 1.4rem;
+    }
+
+    .hero h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      color: var(--texto);
+    }
+
+    .hero h1 span { color: var(--amarillo); }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--texto2);
+      max-width: 480px;
+      margin: 0 auto 2.2rem;
+      line-height: 1.6;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--rojo);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.8rem 2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      letter-spacing: 0.4px;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-primary:hover { background: var(--rojo-claro); transform: translateY(-2px); }
+
+    .btn-outline {
+      border: 1px solid var(--borde2);
+      color: var(--texto);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.8rem 2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      background: transparent;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .btn-outline:hover { border-color: var(--amarillo); background: rgba(232,176,32,0.08); }
+
+    .hero-info {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      margin-top: 3rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--borde);
+    }
+
+    .hero-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.88rem;
+      color: var(--texto2);
+    }
+
+    .hero-chip-icon {
+      width: 30px;
+      height: 30px;
+      background: var(--card);
+      border: 1px solid var(--borde);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    /* ── SERVICIOS ── */
+    .section {
+      padding: 5rem 2rem;
+    }
+
+    .section-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--rojo-claro);
+      margin-bottom: 0.6rem;
+    }
+
+    .section-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 3rem;
+      color: var(--texto);
+    }
+
+    .servicios-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1px;
+      background: var(--borde);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .servicio-card {
+      background: var(--card);
+      border-radius: 0;
+      padding: 1.8rem 1.4rem;
+      transition: background 0.2s;
+    }
+
+    .servicio-card:hover { background: var(--card2); }
+
+    .servicio-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .servicio-card h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.5rem;
+      color: var(--texto);
+    }
+
+    .servicio-card p {
+      font-size: 0.88rem;
+      color: var(--texto2);
+      line-height: 1.5;
+    }
+
+    /* ── STATS ── */
+    .stats-section {
+      background: var(--card);
+      border-top: 1px solid var(--borde);
+      border-bottom: 1px solid var(--borde);
+      padding: 4rem 2rem;
+    }
+
+    .stats-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 2.5rem;
+      text-align: center;
+    }
+
+    .stat-numero {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(3.5rem, 8vw, 5.5rem);
+      font-weight: 800;
+      color: var(--amarillo);
+      line-height: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0.1em;
+    }
+
+    .stat-numero sup {
+      font-size: 0.45em;
+      margin-top: 0.3em;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--texto);
+      margin-top: 0.4rem;
+    }
+
+    .stat-desc {
+      font-size: 0.82rem;
+      color: var(--texto3);
+      margin-top: 0.3rem;
+    }
+
+    /* ── NOSOTROS ── */
+    .nosotros-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .nosotros-grid { grid-template-columns: 1fr; gap: 2rem; }
+    }
+
+    .nosotros-img-wrap {
+      background: var(--card);
+      border-radius: 12px;
+      aspect-ratio: 4/3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid var(--borde);
+    }
+
+    .nosotros-img-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      color: var(--rojo-claro);
+      opacity: 0.5;
+    }
+
+    .nosotros-img-placeholder svg { width: 64px; height: 64px; }
+
+    .nosotros-img-placeholder p {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .nosotros-texto p {
+      font-size: 1rem;
+      line-height: 1.75;
+      color: var(--texto2);
+      margin-bottom: 1.2rem;
+    }
+
+    .nosotros-texto p:last-child { margin-bottom: 0; }
+
+    .nosotros-ig {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+      background: transparent;
+      border: 1px solid var(--borde2);
+      color: var(--texto) !important;
+      padding: 0.7rem 1.4rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .nosotros-ig:hover { border-color: var(--rojo-claro); background: rgba(200,64,42,0.08); }
+
+    /* ── CARRUSEL DE COMENTARIOS ── */
+    .reviews-section {
+      background: var(--bg2);
+      border-top: 1px solid var(--borde);
+      padding: 5rem 2rem;
+    }
+
+    .reviews-inner {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .carousel-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      margin-top: 2rem;
+      border: 1px solid var(--borde);
+    }
+
+    .carousel-track {
+      display: flex;
+      transition: transform 0.5s ease;
+    }
+
+    .review-card {
+      min-width: 100%;
+      background: var(--card);
+      border-radius: 0;
+      padding: 2.5rem 2.5rem;
+    }
+
+    .review-stars {
+      display: flex;
+      gap: 3px;
+      margin-bottom: 1.2rem;
+    }
+
+    .star {
+      color: var(--amarillo);
+      font-size: 1.1rem;
+    }
+
+    .review-text {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: var(--texto2);
+      margin-bottom: 1.5rem;
+      font-style: italic;
+    }
+
+    .review-text::before { content: '"'; }
+    .review-text::after { content: '"'; }
+
+    .review-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--texto);
+    }
+
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 1.2rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--borde2);
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      padding: 0;
+    }
+
+    .dot.active {
+      background: var(--rojo);
+      transform: scale(1.3);
+    }
+
+
+
+    /* ── CONTACTO ── */
+    .contacto-section {
+      background: var(--bg);
+      border-top: 1px solid var(--borde);
+      padding: 5rem 2rem;
+    }
+
+    .contacto-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 800px) {
+      .contacto-layout { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+
+    /* mapa + barra */
+    .mapa-col {}
+
+    .mapa-wrap {
+      border-radius: 12px 12px 0 0;
+      overflow: hidden;
+      border: 1px solid var(--borde);
+      border-bottom: none;
+    }
+
+    .mapa-wrap iframe {
+      width: 100%;
+      height: 320px;
+      border: none;
+      display: block;
+    }
+
+    .mapa-info-bar {
+      background: var(--card);
+      border: 1px solid var(--borde);
+      border-radius: 0 0 12px 12px;
+      padding: 1.2rem 1.4rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .info-bar-item {}
+
+    .info-bar-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--amarillo);
+      margin-bottom: 0.35rem;
+    }
+
+    .info-bar-value {
+      font-size: 0.88rem;
+      color: var(--texto2);
+      line-height: 1.5;
+    }
+
+    .info-bar-value a {
+      color: var(--texto2);
+      text-decoration: none;
+    }
+
+    .info-bar-value a:hover { color: var(--texto); }
+
+    /* formulario */
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 2rem 1.8rem;
+    }
+
+    .form-card h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--texto);
+      margin-bottom: 1.6rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--texto3);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      background: var(--card2);
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.92rem;
+      color: var(--texto);
+      font-family: 'Barlow', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-input::placeholder, .form-textarea::placeholder {
+      color: var(--texto3);
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--borde2);
+    }
+
+    .form-textarea {
+      height: 110px;
+      resize: vertical;
+    }
+
+    .form-btn-wa {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      background: #25D366;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.9rem 1.5rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      margin-top: 0.5rem;
+      transition: background 0.2s;
+    }
+
+    .form-btn-wa:hover { background: #1DAA54; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #0A0A0A;
+      border-top: 1px solid var(--borde);
+      color: var(--texto3);
+      padding: 1.6rem 2rem;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    footer strong { color: var(--amarillo); }
+
+    footer a {
+      color: var(--texto3);
+      text-decoration: none;
+    }
+
+    footer a:hover { color: var(--texto2); }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    /* ── WHATSAPP FAB ── */
+    .wa-fab {
+      position: fixed;
+      bottom: 1.8rem;
+      right: 1.8rem;
+      z-index: 200;
+      background: #25D366;
+      color: #fff;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(37,211,102,0.4);
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .wa-fab:hover {
+      transform: scale(1.08);
+      box-shadow: 0 6px 24px rgba(37,211,102,0.55);
+    }
+
+    .wa-fab svg { width: 28px; height: 28px; }
+</style>
+</head>
+<body>
+
+<!-- CURSOR GLOW -->
+<div id="cursor-glow"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">
+    <div class="loader-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--rojo-claro)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/>
+        <rect x="9" y="13" width="6" height="8" rx="0.5"/>
+      </svg>
+    </div>
+    <div class="loader-title">Ferretería</div>
+    <div class="loader-sub2">Capricho · Florencio Varela</div>
+  </div>
+  <div class="loader-bar-wrap">
+    <div class="loader-bar"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#inicio" style="display:flex;align-items:center;gap:0.6rem;">
+    <span style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:1.5px solid var(--rojo);border-radius:8px;flex-shrink:0;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--rojo-claro)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/>
+        <rect x="9" y="13" width="6" height="8" rx="0.5"/>
+      </svg>
+    </span>
+    <span style="display:flex;flex-direction:column;line-height:1.1;">
+      <span style="font-size:1.1rem;letter-spacing:2px;">FERRETERÍA</span>
+      <span style="font-size:0.72rem;letter-spacing:3px;color:var(--texto2);font-weight:500;">CAPRICHO</span>
+    </span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#nosotros">Nosotros</a></li>
+    <li><a href="#comentarios">Opiniones</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+    <li><a href="https://www.instagram.com/ferreteriacapricho/" target="_blank">Instagram</a></li>
+    <li><a class="nav-phone" href="tel:+5491156921845">📞 Llamanos</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <canvas id="hero-canvas"></canvas>
+  <div style="position: relative; max-width: 680px; width: 100%; z-index: 1;">
+    <span class="hero-badge">Florencio Varela · Buenos Aires</span>
+    <h1>Todo lo que<br><span>tu hogar</span><br>necesita</h1>
+    <p class="hero-sub">Herramientas, electricidad, plomería, pinturas, fijaciones y mucho más. Atención personalizada en Av. del Trabajo 1285.</p>
+    <div class="hero-btns">
+      <a class="btn-primary" href="#servicios">Ver servicios</a>
+      <a class="btn-outline" href="#contacto">Cómo llegar</a>
+    </div>
+    <div class="hero-info">
+      <div class="hero-chip">
+        <div class="hero-chip-icon">📍</div>
+        <span>Av. del Trabajo 1285</span>
+      </div>
+      <div class="hero-chip">
+        <div class="hero-chip-icon">🕐</div>
+        <span>Lun–Sáb 8 a 12:30 · 15 a 18</span>
+      </div>
+      <div class="hero-chip">
+        <div class="hero-chip-icon">📱</div>
+        <span>+54 9 11 5692-1845</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section class="section" id="servicios">
+  <div class="section-inner">
+    <p class="section-label reveal">Lo que ofrecemos</p>
+    <h2 class="section-title reveal d1">Nuestros servicios</h2>
+    <div class="servicios-grid">
+      <div class="servicio-card reveal d1">
+        <div class="servicio-icon">🔧</div>
+        <h3>Herramientas</h3>
+        <p>Manuales, eléctricas y neumáticas para profesionales y el hogar.</p>
+      </div>
+      <div class="servicio-card reveal d2">
+        <div class="servicio-icon">🏗️</div>
+        <h3>Construcción</h3>
+        <p>Materiales y accesorios para todo tipo de obra.</p>
+      </div>
+      <div class="servicio-card reveal d3">
+        <div class="servicio-icon">⚡</div>
+        <h3>Electricidad</h3>
+        <p>Cables, cañerías, enchufes, tableros y accesorios eléctricos.</p>
+      </div>
+      <div class="servicio-card reveal d4">
+        <div class="servicio-icon">🚿</div>
+        <h3>Plomería</h3>
+        <p>Cañerías, válvulas, sanitarios y todo para el agua.</p>
+      </div>
+      <div class="servicio-card reveal d5">
+        <div class="servicio-icon">🎨</div>
+        <h3>Pinturas</h3>
+        <p>Látex, sintéticos, esmaltes y accesorios de aplicación.</p>
+      </div>
+      <div class="servicio-card reveal d6">
+        <div class="servicio-icon">🔩</div>
+        <h3>Bulonería</h3>
+        <p>Tornillos, bulones, tuercas, anclajes y fijaciones de todo tipo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+  <div class="stats-inner">
+    <div class="stat-item reveal d1">
+      <div class="stat-numero" data-target="10" data-suffix="+" data-prefix="+"><sup>+</sup>10</div>
+      <div class="stat-label">Años de experiencia</div>
+      <div class="stat-desc">sirviendo al barrio</div>
+    </div>
+    <div class="stat-item reveal d2">
+      <div class="stat-numero" data-target="5000" data-display="5K+"><sup>+</sup>5K</div>
+      <div class="stat-label">Productos disponibles</div>
+      <div class="stat-desc">siempre en stock</div>
+    </div>
+    <div class="stat-item reveal d3">
+      <div class="stat-numero">★ 5</div>
+      <div class="stat-label">Calificación promedio</div>
+      <div class="stat-desc">atención personalizada</div>
+    </div>
+  </div>
+</section>
+
+<!-- NOSOTROS -->
+<section class="section" id="nosotros" style="background: var(--bg2); border-top: 1px solid var(--borde);">
+  <div class="section-inner" style="max-width: 780px;">
+    <p class="section-label reveal">Quiénes somos</p>
+    <h2 class="section-title reveal d1" style="margin-bottom: 1.5rem;">Más de 10 años<br>en el barrio</h2>
+    <p class="reveal d2" style="font-size:1.05rem;line-height:1.8;color:var(--texto2);margin-bottom:1.2rem;">Ferretería Capricho nació para ser el punto de referencia de los vecinos de Florencio Varela. Hace más de una década que ayudamos a constructores, electricistas, plomeros y particulares de toda la zona sur con los mejores productos al mejor precio.</p>
+    <p class="reveal d3" style="font-size:1.05rem;line-height:1.8;color:var(--texto2);margin-bottom:1.8rem;">Nuestro equipo conoce cada producto que vendemos. Venís con una duda, te vas con la solución. Eso es lo que nos diferencia.</p>
+    <a class="nosotros-ig reveal d4" href="https://www.instagram.com/ferreteriacapricho/" target="_blank">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      Seguinos en Instagram
+    </a>
+  </div>
+</section>
+
+<!-- CARRUSEL DE COMENTARIOS -->
+<section class="reviews-section" id="comentarios">
+  <div class="reviews-inner">
+    <p class="section-label">Lo que dicen nuestros clientes</p>
+    <h2 class="section-title">Opiniones</h2>
+
+    <div class="carousel-wrap">
+      <div class="carousel-track" id="carouselTrack">
+
+        <div class="review-card">
+          <div class="review-stars">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+          </div>
+          <p class="review-text">Excelente atención todos súper atentos tienen de todo muy buena exhibición de los productos tienen el coso del coso jaja los recomiendo</p>
+          <div class="review-name">Marcelo Nese</div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+          </div>
+          <p class="review-text">Fui a preguntar por un orrin para una cafetera y buscaron por todos lados para encontrarme algo que me lo solucione. Excelente atención!!</p>
+          <div class="review-name">Emiliano Bassi</div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+          </div>
+          <p class="review-text">Muy buena atención al público !!!</p>
+          <div class="review-name">Federico Zorzoli</div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+          </div>
+          <p class="review-text">Buena atención y buenos precios. Muy recomendable.</p>
+          <div class="review-name">Tito Coppola</div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="carousel-dots" id="carouselDots">
+      <button class="dot active" data-index="0"></button>
+      <button class="dot" data-index="1"></button>
+      <button class="dot" data-index="2"></button>
+      <button class="dot" data-index="3"></button>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO + MAPA -->
+<section class="contacto-section" id="contacto">
+  <div class="section-inner">
+    <p class="section-label">Dónde encontrarnos</p>
+    <h2 class="section-title" style="margin-bottom: 2rem;">Visitanos o escribinos</h2>
+
+    <div class="contacto-layout">
+
+      <!-- Mapa + barra info -->
+      <div class="mapa-col">
+        <div class="mapa-wrap">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d243.97!2d-58.2758849!3d-34.7787571!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95a32eaf0affb5d1%3A0xbf86fa488da8b1d0!2sAv.%20del%20Trabajo%201285%2C%20Florencio%20Varela%2C%20Provincia%20de%20Buenos%20Aires!5e0!3m2!1ses!2sar!4v1700000000000!5m2!1ses!2sar"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Ubicación Ferretería Capricho">
+          </iframe>
+        </div>
+        <div class="mapa-info-bar">
+          <div class="info-bar-item">
+            <div class="info-bar-label">Dirección</div>
+            <div class="info-bar-value">Av. del Trabajo 1285<br>Florencio Varela, Bs. As.</div>
+          </div>
+          <div class="info-bar-item">
+            <div class="info-bar-label">Teléfono</div>
+            <div class="info-bar-value"><a href="tel:+5491156921845">+54 9 11 5692-1845</a></div>
+          </div>
+          <div class="info-bar-item">
+            <div class="info-bar-label">Horarios</div>
+            <div class="info-bar-value">Lun–Sáb 8–12:30<br>15–18 hs · Dom cerrado</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulario -->
+      <div class="form-card">
+        <h3>Envianos un mensaje</h3>
+
+        <div class="form-group">
+          <label class="form-label">Nombre</label>
+          <input class="form-input" type="text" id="nombre" placeholder="Tu nombre completo" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Consulta</label>
+          <textarea class="form-textarea" id="consulta" placeholder="¿En qué podemos ayudarte?"></textarea>
+        </div>
+
+        <a class="form-btn-wa" id="waBtn" href="#" onclick="enviarWA(event)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Enviar por WhatsApp
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <p><strong>Ferretería Capricho</strong> &copy; 2025</p>
+    <p>Av. del Trabajo 1285, Florencio Varela · <a href="tel:+5491156921845">+54 9 11 5692-1845</a></p>
+    <p>Diseño web personalizado</p>
+  </div>
+</footer>
+
+<!-- WhatsApp FAB -->
+<a class="wa-fab" href="https://wa.me/5491156921845" target="_blank" aria-label="WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<script>
+  /* ── LOADER ── */
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hide');
+    }, 1600);
+  });
+
+  /* ── CURSOR GLOW ── */
+  const glow = document.getElementById('cursor-glow');
+  document.addEventListener('mousemove', e => {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top  = e.clientY + 'px';
+  });
+
+  /* ── PARTÍCULAS HERO ── */
+  const canvas = document.getElementById('hero-canvas');
+  const ctx    = canvas.getContext('2d');
+  let particles = [];
+
+  function resizeCanvas() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x     = Math.random() * canvas.width;
+      this.y     = Math.random() * canvas.height;
+      this.size  = Math.random() * 1.8 + 0.4;
+      this.speedX = (Math.random() - 0.5) * 0.35;
+      this.speedY = (Math.random() - 0.5) * 0.35;
+      this.alpha = Math.random() * 0.5 + 0.1;
+      this.color = Math.random() > 0.6
+        ? `rgba(200,64,42,${this.alpha})`
+        : `rgba(232,176,32,${this.alpha * 0.6})`;
+    }
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 55; i++) particles.push(new Particle());
+
+  function animParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+
+    /* líneas entre partículas cercanas */
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 90) {
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(200,64,42,${0.12 * (1 - dist/90)})`;
+          ctx.lineWidth = 0.5;
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(animParticles);
+  }
+  animParticles();
+
+  /* ── REVEAL ON SCROLL ── */
+  const revealEls = document.querySelectorAll('.reveal, .reveal-scale');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  /* ── CONTADOR STATS ── */
+  const statNums = document.querySelectorAll('.stat-numero[data-target]');
+  const counterObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const display = el.dataset.display;
+      if (display) { el.innerHTML = `<sup>+</sup>${display}`; counterObs.unobserve(el); return; }
+      const target = +el.dataset.target;
+      let cur = 0;
+      const step = Math.ceil(target / 30);
+      const timer = setInterval(() => {
+        cur = Math.min(cur + step, target);
+        el.innerHTML = `<sup>+</sup>${cur}`;
+        if (cur >= target) { clearInterval(timer); el.classList.add('pulse'); }
+      }, 40);
+      counterObs.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  statNums.forEach(el => counterObs.observe(el));
+
+  /* ── CARRUSEL ── */
+  const track = document.getElementById('carouselTrack');
+  const dots   = document.querySelectorAll('.dot');
+  const total  = dots.length;
+  let current  = 0;
+
+  function goTo(idx) {
+    current = (idx + total) % total;
+    track.style.transform = `translateX(-${current * 100}%)`;
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+  }
+
+  dots.forEach(d => d.addEventListener('click', () => goTo(+d.dataset.index)));
+  setInterval(() => goTo(current + 1), 3000);
+
+  /* ── WHATSAPP ── */
+  function enviarWA(e) {
+    e.preventDefault();
+    const nombre  = document.getElementById('nombre').value.trim();
+    const consulta = document.getElementById('consulta').value.trim();
+    const msg = encodeURIComponent(`Hola! Soy ${nombre || 'un cliente'}.\n${consulta || 'Tengo una consulta.'}`);
+    window.open(`https://wa.me/5491156921845?text=${msg}`, '_blank');
+  }
+</script>
+</body>
+</html>
